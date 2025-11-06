@@ -1,0 +1,230 @@
+/* src/index.css
+   Consolidated styles: reset, youtube cover, loader, left menu, z-index fixes, mobile tweaks
+*/
+
+/* Reset / base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #000;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Helvetica Neue";
+  color: #e6eef6;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+body { overflow: hidden; }
+
+/* --------------------
+   YouTube iframe wrapper & cover
+   -------------------- */
+.youtube-iframe-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none !important; /* keep UI interactive above video */
+  background: black;
+  z-index: 0; /* below UI layers */
+}
+
+/* This sizing trick centers the iframe and ensures full-viewport coverage while preserving aspect ratio.
+   It forces either width-based or height-based sizing depending on viewport dimensions.
+*/
+.youtube-iframe-wrapper iframe {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 100vw !important;
+  height: calc(100vw * 9 / 16) !important;
+  min-width: calc(100vh * 16 / 9) !important;
+  min-height: 100vh !important;
+  pointer-events: none !important;
+  border: none !important;
+  background: black;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* --------------------
+   Loader (visible until first frames arrive)
+   -------------------- */
+.video-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 14px;
+  background: rgba(0,0,0,0.55);
+  pointer-events: none;
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+.video-loader.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.12);
+  border-top-color: rgba(255,255,255,0.95);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ensure container accepts pointer events (so clicks reach our handlers) */
+.relative.w-screen.h-screen { position: relative; z-index: 1; pointer-events: auto; }
+
+/* -------------------------
+   Left menu (drawer)
+   ------------------------- */
+.left-menu-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none; /* enabled when open */
+}
+.left-menu-root.left-menu-open { pointer-events: auto; }
+
+/* Panel (drawer) */
+.left-menu-panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 360px;
+  max-width: 86%;
+  background: linear-gradient(180deg, rgba(18,18,20,0.98), rgba(9,9,11,0.96));
+  color: #eef8ff;
+  transform: translateX(-100%);
+  transition: transform 360ms cubic-bezier(.16,.84,.2,1), box-shadow 220ms;
+  box-shadow: 6px 30px 80px rgba(0,0,0,0.6);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  backdrop-filter: blur(6px) saturate(120%);
+  z-index: 9999;
+}
+.left-menu-root.left-menu-open .left-menu-panel { transform: translateX(0); }
+
+.left-menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.left-menu-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #ff6b35;
+  line-height: 1.02;
+}
+.left-menu-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.85);
+  margin-top: 6px;
+}
+.left-menu-close {
+  border: none;
+  background: rgba(255,255,255,0.04);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.left-menu-close:hover { transform: translateY(-1px); }
+
+.left-menu-body { margin-top: 8px; padding-right: 8px; }
+.left-menu-lead { margin: 0 0 12px 0; color: rgba(255,255,255,0.9); }
+.left-menu-links { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.left-menu-links a, .left-menu-link-btn {
+  color: #ffd7b3;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 8px 6px;
+  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.left-menu-link-btn[aria-pressed="true"], .left-menu-links a:hover { background: rgba(255,255,255,0.02); }
+.left-menu-footer { margin-top: auto; color: rgba(255,255,255,0.6); font-size: 12px; }
+
+/* Backdrop */
+.left-menu-backdrop {
+  position: fixed;
+  left: 360px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(8,10,12,0.35);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  z-index: 9988;
+}
+.left-menu-root.left-menu-open .left-menu-backdrop { opacity: 1; }
+.left-menu-root:not(.left-menu-open) .left-menu-backdrop { pointer-events: none; }
+
+/* defensive override: ensure panel never becomes 100% width due to cascade */
+.left-menu-root .left-menu-panel { width: 360px !important; min-width: 0 !important; max-width: 86% !important; }
+
+/* mobile tweaks */
+@media (max-width: 720px) {
+  .left-menu-panel { width: 86% !important; left: 0; }
+  .left-menu-backdrop { left: 86% !important; }
+}
+
+/* accessibility / reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* small helper classes for debugging (remove in production) */
+.debug-outline { outline: 1px dashed rgba(255,255,255,0.06); }
+
+/* end of src/index.css */
+/* Add these to your App.css / index.css to make the menu typography & spacing nicer */
+.left-menu-root a { color: #8ee3ff; text-decoration: none; }
+.left-menu-root a:hover { text-decoration: underline; }
+.left-menu-root::-webkit-scrollbar { width: 10px; height: 10px; }
+.left-menu-root::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 8px; }
+.left-menu-root h1, .left-menu-root h2, .left-menu-root h3 { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+.left-menu-root a {
+  color: #8ee3ff;
+  text-decoration: none;
+}
+.left-menu-root a:hover {
+  text-decoration: underline;
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+}
