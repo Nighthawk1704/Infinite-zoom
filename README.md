@@ -200,4 +200,4 @@ This project is open-source and available for educational and non-commercial use
 
 ---
 
-**Deployed on Vercel → [Live Demo](https://your-vercel-app-url.vercel.app)**
+**Deployed on Vercel → [Live Demo](https://infinite-zoom-six.vercel.app/)**
