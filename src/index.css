@@ -228,3 +228,44 @@ body { overflow: hidden; }
   background: rgba(255, 255, 255, 0.15);
   border-radius: 6px;
 }
+/* Reset common layout issues */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+/* Make YouTube iframe fill and cover (avoid black letterboxing) */
+.youtube-iframe-wrapper > div iframe,
+.youtube-iframe-wrapper > div video {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 177.78vh; /* ensures cover for wide screens (16:9) */
+  height: 100vh;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+}
+
+/* Fallback for iframe-only scenario */
+.youtube-iframe-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: black;
+  z-index: 0;
+}
+
+/* hide default YouTube overlay controls if possible */
+.youtube-iframe-wrapper iframe {
+  pointer-events: none; /* keep overlays clickable through top UI, but be careful with interaction */
+}
+
+/* Left menu responsive size */
+@media (max-width: 700px) {
+  .left-menu-panel {
+    width: 85vw !important;
+  }
+}

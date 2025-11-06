@@ -203,7 +203,7 @@ export default function YouTubeCanvasView({
                 window.dispatchEvent(new CustomEvent("zoom-loop", { detail: { loopCount: Date.now() } }));
                 try {
                   ev.target?.play?.();
-                } catch (firstErr) {
+                } catch  {
                   try {
                     ev.target?.playVideo?.();
                   } catch (secondErr) {
